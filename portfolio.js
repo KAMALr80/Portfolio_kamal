@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const words = [
     'Laravel & PHP Solutions Architect',
     'Full Stack Web Developer',
-    'B.E Information Technology Student',
+    'B.E. Information Technology Graduate',
     'Database & ERP Systems Specialist',
     'UI/UX & Frontend Enthusiast'
   ];
@@ -50,20 +50,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenuClose = document.getElementById('mobile-menu-close');
   const mobileMenu = document.getElementById('mobile-menu');
+  const mobileMenuBackdrop = document.getElementById('mobile-menu-backdrop');
   const mobileLinks = document.querySelectorAll('.mobile-nav-link');
 
-  function toggleMobileMenu() {
+  function toggleMobileMenu(forceOpen) {
     if (mobileMenu) {
-      mobileMenu.classList.toggle('translate-x-0');
-      mobileMenu.classList.toggle('translate-x-full');
+      const isOpen = typeof forceOpen === 'boolean'
+        ? forceOpen
+        : mobileMenu.classList.contains('translate-x-full');
+      mobileMenu.classList.toggle('translate-x-0', isOpen);
+      mobileMenu.classList.toggle('translate-x-full', !isOpen);
+      mobileMenuBackdrop?.classList.toggle('opacity-0', !isOpen);
+      mobileMenuBackdrop?.classList.toggle('pointer-events-none', !isOpen);
+      mobileMenuToggle?.setAttribute('aria-expanded', String(isOpen));
+      document.body.classList.toggle('menu-open', isOpen);
+      (isOpen ? mobileMenuClose : mobileMenuToggle)?.focus();
     }
   }
 
   if (mobileMenuToggle) mobileMenuToggle.addEventListener('click', toggleMobileMenu);
   if (mobileMenuClose) mobileMenuClose.addEventListener('click', toggleMobileMenu);
+  if (mobileMenuBackdrop) mobileMenuBackdrop.addEventListener('click', () => toggleMobileMenu(false));
   
   mobileLinks.forEach(link => {
-    link.addEventListener('click', toggleMobileMenu);
+    link.addEventListener('click', () => toggleMobileMenu(false));
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileMenu?.classList.contains('translate-x-0')) toggleMobileMenu(false);
   });
 
 
@@ -108,7 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 4. Animated Stat Counter ---
   function animateCounter(el) {
-    const target = parseInt(el.getAttribute('data-target'), 10);
+    const target = Number(el.getAttribute('data-target'));
+    const decimals = Number(el.getAttribute('data-decimals') || 0);
     const duration = 1400;
     const start = performance.now();
     const suffix = el.getAttribute('data-suffix') || '';
@@ -118,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const progress = Math.min(elapsed / duration, 1);
       // Ease-out cubic
       const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = Math.floor(eased * target) + suffix;
+      el.textContent = (eased * target).toFixed(decimals) + suffix;
       if (progress < 1) requestAnimationFrame(update);
     }
     requestAnimationFrame(update);
@@ -149,6 +163,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('scroll', scrollSpy);
+
+  const siteHeader = document.getElementById('site-header');
+  const updateHeader = () => siteHeader?.classList.toggle('is-scrolled', window.scrollY > 24);
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  updateHeader();
+
+  const currentYear = document.getElementById('current-year');
+  if (currentYear) currentYear.textContent = new Date().getFullYear();
 
 
   // --- 6. Contact Form AJAX Handler ---
